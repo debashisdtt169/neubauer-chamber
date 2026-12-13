@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neubauer Chamber</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0d141c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neubauer">
+<style>
+:root{
+  --bg:#0d141c; --panel:#141f2b; --line:#24364a; --ink:#e9eff6; --muted:#95a7bb;
+  --accent:#4fc3f7; --rbc:#e5544b; --wbc:#9a7bf0; --ok:#3ecf8e; --warn:#f5b13d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cv{touch-action:none}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.brand span{color:var(--accent)}
+#prog{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+#num{color:var(--muted);font-size:13px;white-space:nowrap}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,32%) 1fr;min-height:0}
+#panel{padding:22px 24px;overflow:auto;border-right:1px solid var(--line);background:var(--panel)}
+#ptitle{font-size:24px;font-weight:750;margin:0 0 4px;line-height:1.2}
+#psub{color:var(--accent);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+#pbody{font-size:15.5px;line-height:1.55}
+#pbody p{margin:0 0 12px}
+#pbody ul{margin:0 0 12px;padding-left:20px}
+#pbody li{margin-bottom:6px}
+.s{opacity:.12;transition:opacity .5s, transform .5s;transform:translateY(4px)}
+.s.on{opacity:1;transform:none}
+.s.now{border-left:3px solid var(--accent);padding-left:9px;margin-left:-12px}
+b.r{color:#ff7b72} b.w{color:#b9a2ff} b.g{color:var(--ok)} b.y{color:var(--warn)} b.a{color:var(--accent)}
+.eq{background:#0d1620;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 12px;
+  font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;line-height:1.7}
+.eq .big{font-size:18px;color:var(--ok);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0 12px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+th{color:var(--muted);font-weight:600}
+.key{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:12px;color:var(--muted)}
+#stagewrap{position:relative;min-height:0;overflow:hidden;background:#0b1118}
+#cv{position:absolute;inset:0;display:block;cursor:default}
+#cv.grab{cursor:grab}
+#counter{position:absolute;top:14px;right:14px;background:rgba(10,16,24,.88);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;min-width:150px;display:none;font-size:13px;color:var(--muted)}
+#counter .n{font-size:34px;font-weight:800;color:var(--ok);line-height:1.1;font-variant-numeric:tabular-nums}
+#counter .t{color:var(--ink);font-weight:600}
+#tools{position:absolute;right:14px;bottom:14px;display:none;gap:6px}
+#tools button,#extools button{background:rgba(10,16,24,.9);color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:7px 11px;font-size:14px;cursor:pointer}
+#tools button:hover,#extools button:hover{border-color:var(--accent)}
+#extools{position:absolute;left:14px;top:14px;display:none;gap:6px;flex-wrap:wrap;max-width:70%}
+#extools button.on{background:var(--accent);color:#06121b;border-color:var(--accent);font-weight:700}
+#hint{position:absolute;left:14px;top:12px;color:var(--muted);font-size:12px;
+  background:rgba(10,16,24,.75);padding:4px 10px;border-radius:20px;pointer-events:none;display:none;white-space:nowrap}
+footer{display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--line)}
+footer button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;
+  padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+footer button:hover{border-color:var(--accent)}
+#next{background:var(--accent);color:#06121b;border-color:var(--accent)}
+#dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots i.on{background:var(--accent)}
+#stepinfo{color:var(--muted);font-size:12px;white-space:nowrap}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;grid-template-rows:42% 58%}
+  #panel{border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
+  #ptitle{font-size:19px}
+  #pbody{font-size:14px}
+  .brand small{display:none}
+  header{padding:8px 12px;gap:10px}
+  footer{padding:8px 10px;gap:8px}
+  footer button{padding:10px 12px}
+  #dots{display:none}
+  #hint{display:none !important}
+  #counter{padding:6px 10px;min-width:0;font-size:11px}
+  #counter .n{font-size:24px}
+  #extools button{padding:6px 8px;font-size:12px}
+}
+@media (max-width:820px) and (orientation:landscape){
+  main{grid-template-columns:38% 62%;grid-template-rows:1fr}
+  #panel{border-bottom:0;border-right:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span>Neubauer</span> Chamber <small style="color:var(--muted);font-weight:500">· animated lesson</small></div>
+    <div id="prog"><i></i></div>
+    <div id="num"></div>
+  </header>
+  <main>
+    <section id="panel">
+      <div id="psub"></div>
+      <h1 id="ptitle"></h1>
+      <div id="pbody"></div>
+    </section>
+    <section id="stagewrap">
+      <canvas id="cv"></canvas>
+      <div id="counter"></div>
+      <div id="extools">
+        <button data-sample="rbc">RBC sample (1:200)</button>
+        <button data-sample="wbc">WBC sample (1:20)</button>
+        <button data-sample="none">No cells</button>
+        <button id="exhi">Show counting areas</button>
+      </div>
+      <div id="tools">
+        <button id="zin" title="Zoom in">＋</button>
+        <button id="zout" title="Zoom out">－</button>
+        <button id="zreset" title="Back to this step's view">⟲</button>
+      </div>
+      <div id="hint">Scroll / pinch to zoom · drag to pan</div>
+    </section>
+  </main>
+  <footer>
+    <button id="prev">◀ Back</button>
+    <div id="dots"></div>
+    <span id="stepinfo"></span>
+    <button id="next">Next ▶</button>
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   Neubauer chamber — animated slides
+   World units for the chamber = millimetres.
+   Ruled area A occupies (0,0)–(3,3).
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const now = () => performance.now() / 1000;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (CUR && CUR.view && !fly) { const v = fitRect(CUR.view); Object.assign(cam, v); }
+}
+
+/* ---------- seeded random ---------- */
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- chamber geometry (mm) ---------- */
+const SL = { x: -36, y: -7, w: 75, h: 32 };                 // glass slide
+const MOATS = [[-8, -4.5, 3, 27], [8, -4.5, 3, 27], [-5, 7.5, 13, 3]]; // H-shaped moat
+const PA = [-5, -4.5, 13, 12], PB = [-5, 10.5, 13, 12];        // platforms
+const COVER = [-10.5, -3, 24, 24];
+const RB_OFF = 15;                                           // ruled area B y-offset
+
+/* ---------- cells ---------- */
+function genCells(n, rMean, rJit, minD, x0, y0, x1, y1, seed) {
+  const R = rng(seed), cells = [], B = 0.02, grid = new Map();
+  let tries = 0;
+  while (cells.length < n && tries < n * 4) {
+    tries++;
+    const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0);
+    const gx = Math.floor(x / B), gy = Math.floor(y / B);
+    let ok = true;
+    for (let dx = -1; dx <= 1 && ok; dx++) for (let dy = -1; dy <= 1 && ok; dy++) {
+      const a = grid.get((gx + dx) * 100000 + (gy + dy));
+      if (a) for (const c of a) if ((c.x - x) ** 2 + (c.y - y) ** 2 < minD * minD) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const c = { x, y, r: rMean * (1 + (R() * 2 - 1) * rJit), rot: R() * 6.283, k: R() };
+    cells.push(c);
+    const key = gx * 100000 + gy;
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(c);
+  }
+  return cells;
+}
+// RBC sample 1:200 → ~2,400 cells per mm² of grid  (≈ 4.8 million/µL)
+const RBC = genCells(23000, 0.0037, 0.08, 0.0079, -0.05, -0.05, 3.05, 3.05, 7);
+// WBC sample 1:20 → ~37 cells per mm²  (≈ 7,500/µL)
+const WBC = genCells(355, 0.0058, 0.18, 0.016, -0.05, -0.05, 3.05, 3.05, 11);
+
+/* Counting with the boundary ("L") rule:
+   count cells inside + those touching TOP or LEFT line, exclude those touching BOTTOM or RIGHT.
+   Equivalent test: the cell's right edge and bottom edge both fall inside the square. */
+function countRegion(cells, x0, y0, w, h, nx, ny) {
+  const seq = [], excl = [], aw = w / nx, ah = h / ny;
+  for (const c of cells) {
+    const inter = c.x + c.r > x0 && c.x - c.r < x0 + w && c.y + c.r > y0 && c.y - c.r < y0 + h;
+    if (!inter) continue;
+    const Rr = c.x + c.r, Bb = c.y + c.r;
+    if (Rr > x0 && Rr < x0 + w && Bb > y0 && Bb < y0 + h) {
+      const i = Math.min(nx - 1, Math.floor((Rr - x0) / aw)), j = Math.min(ny - 1, Math.floor((Bb - y0) / ah));
+      const ii = j % 2 ? nx - 1 - i : i;
+      seq.push({ c, o: j * nx + ii, sq: [x0 + i * aw, y0 + j * ah, aw, ah] });
+    } else excl.push(c);
+  }
+  seq.sort((a, b) => a.o - b.o || a.c.y - b.c.y || a.c.x - b.c.x);
+  return { seq, excl, n: seq.length, rect: [x0, y0, w, h] };
+}
+const WBC_SQ = [[0, 0], [2, 0], [0, 2], [2, 2]];
+const WBC_CT = WBC_SQ.map(([x, y]) => countRegion(WBC, x, y, 1, 1, 4, 4));
+const N_WBC = WBC_CT.reduce((a, b) => a + b.n, 0);
+const RBC_MED = [[0, 0], [4, 0], [2, 2], [0, 4], [4, 4]];
+const RBC_CT = RBC_MED.map(([i, j]) => countRegion(RBC, 1 + i * .2, 1 + j * .2, .2, .2, 4, 4));
+const N_RBC = RBC_CT.reduce((a, b) => a + b.n, 0);
+
+/* ---------- camera ---------- */
+const cam = { x: 1.5, y: 9, s: 10 };
+let fly = null;
+function fitRect(r, pad = .88) {
+  const [x0, y0, x1, y1] = r;
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.min(W / (x1 - x0), H / (y1 - y0)) * pad };
+}
+function flyTo(r, instant) {
+  const tg = fitRect(r);
+  if (instant || !W) { Object.assign(cam, tg); fly = null; return; }
+  const ratio = Math.abs(Math.log(tg.s / cam.s));
+  fly = { a: { ...cam }, b: tg, t0: now(), dur: clamp(1 + .32 * ratio, 1, 3.4) };
+}
+function updCam() {
+  if (!fly) return;
+  const p = clamp((now() - fly.t0) / fly.dur, 0, 1), k = ease(p), { a, b } = fly;
+  const s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), k));
+  const w = Math.abs(b.s - a.s) / a.s < 1e-3 ? k : (1 / a.s - 1 / s) / (1 / a.s - 1 / b.s);
+  cam.s = s; cam.x = lerp(a.x, b.x, w); cam.y = lerp(a.y, b.y, w);
+  if (p >= 1) fly = null;
+}
+const VIEWS = {
+  slide: [-37, -8, 40, 26], platform: [-7, -5, 10, 8.2], ruled: [-.15, -.15, 3.15, 3.15],
+  corner: [-.04, -.04, 1.04, 1.04], center: [.97, .97, 2.03, 2.03],
+  med1: [.985, .985, 1.215, 1.215], small: [.996, .996, 1.054, 1.054]
+};
+
+/* ---------- view transform ---------- */
+let V = { x: 0, y: 0, s: 1, cx: 0, cy: 0 };
+const X = x => (x - V.x) * V.s + V.cx, Y = y => (y - V.y) * V.s + V.cy;
+function useCam() { V = { x: cam.x, y: cam.y, s: cam.s, cx: W / 2, cy: H / 2 }; }
+function rectW(x, y, w, h, fill, stroke, lw = 1) {
+  let a = clamp(X(x), -20, W + 20), b = clamp(Y(y), -20, H + 20), c = clamp(X(x + w), -20, W + 20), d = clamp(Y(y + h), -20, H + 20);
+  if (c - a <= 0 || d - b <= 0) return;
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(a, b, c - a, d - b); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(a, b, c - a, d - b); }
+}
+function segW(x0, y0, x1, y1) {   // axis-aligned, clipped
+  let a = X(x0), b = Y(y0), c = X(x1), d = Y(y1);
+  if (a === c) { if (a < -2 || a > W + 2) return; b = clamp(b, -2, H + 2); d = clamp(d, -2, H + 2); if (b === d) return; }
+  else { if (b < -2 || b > H + 2) return; a = clamp(a, -2, W + 2); c = clamp(c, -2, W + 2); if (a === c) return; }
+  ctx.moveTo(a, b); ctx.lineTo(c, d);
+}
+function tripleW(x0, y0, x1, y1, g) {
+  if (g * V.s >= 2.2) {
+    const v = x0 === x1;
+    for (const o of [-g, 0, g]) v ? segW(x0 + o, y0, x1 + o, y1) : segW(x0, y0 + o, x1, y1 + o);
+  } else segW(x0, y0, x1, y1);
+}
+function pill(sx, sy, text, o = {}) {
+  ctx.font = `${o.bold === false ? 500 : 700} ${o.size || 13}px -apple-system,Segoe UI,sans-serif`;
+  const tw = ctx.measureText(text).width, ph = (o.size || 13) + 10;
+  ctx.globalAlpha = o.alpha ?? 1;
+  ctx.fillStyle = o.bg || 'rgba(10,16,24,.88)';
+  roundRect(sx - tw / 2 - 8, sy - ph / 2, tw + 16, ph, ph / 2); ctx.fill();
+  if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.fillStyle = o.color || '#e9eff6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, sx, sy + .5);
+  ctx.globalAlpha = 1;
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function arrow(x0, y0, x1, y1, col, lw = 2, both = true) {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  const head = (xa, ya, xb, yb) => { const a = Math.atan2(yb - ya, xb - xa), L = 9; ctx.beginPath(); ctx.moveTo(xb, yb); ctx.lineTo(xb - L * Math.cos(a - .4), yb - L * Math.sin(a - .4)); ctx.lineTo(xb - L * Math.cos(a + .4), yb - L * Math.sin(a + .4)); ctx.fill(); };
+  head(x0, y0, x1, y1); if (both) head(x1, y1, x0, y0);
+}
+function dimW(x0, y0, x1, y1, text, off = 22, col = '#f5b13d') {
+  let a = X(x0), b = Y(y0), c = X(x1), d = Y(y1);
+  if (b === d) { b -= off; d -= off; } else { a -= off; c -= off; }
+  arrow(a, b, c, d, col, 2);
+  pill((a + c) / 2, (b + d) / 2, text, { color: col, border: col, size: 13 });
+}
+
+/* ---------- world drawing ---------- */
+const INK = '#2a3a4c';
+function drawGlass() {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  rectW(SL.x, SL.y, SL.w, SL.h, '#9dbccc');
+  rectW(SL.x + 1.5, SL.y + 1.5, 13, SL.h - 3, '#d5e1e8');          // frosted end
+  for (const m of MOATS) rectW(m[0], m[1], m[2], m[3], '#557587');
+  rectW(...PA, '#e9f0f4'); rectW(...PB, '#e9f0f4');
+  if (V.s < 25 && V.s > 3) {
+    ctx.save(); ctx.translate(X(SL.x + 8), Y(SL.y + SL.h / 2)); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#5d7686'; ctx.font = `600 ${clamp(V.s * 1.4, 8, 22)}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('Improved Neubauer', 0, -V.s * 1.2); ctx.font = `${clamp(V.s * 1.0, 7, 16)}px sans-serif`;
+    ctx.fillText('Depth 0.100 mm · 1/400 mm²', 0, V.s * 1.4); ctx.restore();
+  }
+}
+function fade(sp) { return clamp((sp * V.s - 3) / 9, 0, 1); }
+function drawRuling(ox, oy) {
+  if (V.s * 3 < 3) return;
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = INK;
+  // smallest (0.05 mm) lines in centre square
+  let a = fade(.05);
+  if (a > 0) {
+    ctx.globalAlpha = a * .75; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 1; k < 20; k++) { if (k % 4 === 0) continue; const v = 1 + k * .05; segW(ox + v, oy + 1, ox + v, oy + 2); segW(ox + 1, oy + v, ox + 2, oy + v); }
+    ctx.stroke();
+  }
+  // corner squares: 4 × 4 of 0.25 mm
+  a = fade(.25);
+  if (a > 0) {
+    ctx.globalAlpha = a * .85; ctx.lineWidth = 1; ctx.beginPath();
+    for (const [cx, cy] of WBC_SQ) for (let k = 1; k < 4; k++) {
+      segW(ox + cx + k * .25, oy + cy, ox + cx + k * .25, oy + cy + 1); segW(ox + cx, oy + cy + k * .25, ox + cx + 1, oy + cy + k * .25);
+    }
+    // side squares: 0.25 × 0.2 rectangles
+    for (let k = 1; k < 5; k++) { // 0.2 divisions
+      segW(ox + 1 + k * .2, oy, ox + 1 + k * .2, oy + 1); segW(ox + 1 + k * .2, oy + 2, ox + 1 + k * .2, oy + 3);
+      segW(ox, oy + 1 + k * .2, ox + 1, oy + 1 + k * .2); segW(ox + 2, oy + 1 + k * .2, ox + 3, oy + 1 + k * .2);
+    }
+    for (let k = 1; k < 4; k++) { // 0.25 divisions
+      segW(ox + 1, oy + k * .25, ox + 2, oy + k * .25); segW(ox + 1, oy + 2 + k * .25, ox + 2, oy + 2 + k * .25);
+      segW(ox + k * .25, oy + 1, ox + k * .25, oy + 2); segW(ox + 2 + k * .25, oy + 1, ox + 2 + k * .25, oy + 2);
+    }
+    ctx.stroke();
+  }
+  // centre: 25 medium squares separated by triple lines
+  a = fade(.2);
+  if (a > 0) {
+    ctx.globalAlpha = a; ctx.lineWidth = V.s * .003 > 2.2 ? 1 : 1.4; ctx.beginPath();
+    for (let k = 1; k < 5; k++) { const v = 1 + k * .2; tripleW(ox + v, oy + 1, ox + v, oy + 2, .003); tripleW(ox + 1, oy + v, ox + 2, oy + v, .003); }
+    ctx.stroke();
+  }
+  // nine large squares (triple boundary lines)
+  ctx.globalAlpha = clamp((V.s - 1) / 6, 0, 1); ctx.lineWidth = V.s * .003 > 2.2 ? 1.2 : 1.8; ctx.beginPath();
+  for (let k = 0; k <= 3; k++) { tripleW(ox + k, oy, ox + k, oy + 3, .003); tripleW(ox, oy + k, ox + 3, oy + k, .003); }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function drawRBC(c) {
+  const r = c.r * V.s, x = X(c.x), y = Y(c.y);
+  if (r < .6) return;
+  if (r < 4) { ctx.fillStyle = '#d4675b'; ctx.beginPath(); ctx.arc(x, y, Math.max(r, .9), 0, 6.283); ctx.fill(); return; }
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, '#f4c3b6'); g.addColorStop(.42, '#efa696'); g.addColorStop(.8, '#d65d50'); g.addColorStop(1, '#b6463c');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+  if (r > 10) { ctx.strokeStyle = 'rgba(140,40,35,.5)'; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function drawWBC(c) {
+  const r = c.r * V.s, x = X(c.x), y = Y(c.y);
+  if (r < .6) return;
+  if (r < 3) { ctx.fillStyle = '#6b4fc9'; ctx.beginPath(); ctx.arc(x, y, Math.max(r, 1.1), 0, 6.283); ctx.fill(); return; }
+  ctx.fillStyle = 'rgba(214,200,245,.95)'; ctx.strokeStyle = '#8a70d6'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#4b2fa6';
+  if (c.k < .6) {           // neutrophil: 3 lobes
+    for (let i = 0; i < 3; i++) { const a = c.rot + i * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * .38, y + Math.sin(a) * r * .38, r * .28, 0, 6.283); ctx.fill(); }
+  } else if (c.k < .9) {    // lymphocyte: big round nucleus
+    ctx.beginPath(); ctx.arc(x + r * .08, y, r * .7, 0, 6.283); ctx.fill();
+  } else {                  // monocyte: kidney nucleus
+    ctx.beginPath(); ctx.ellipse(x, y, r * .62, r * .4, c.rot, 0, 6.283); ctx.fill();
+  }
+}
+
+/* grid scene state, set by each slide step */
+let G = null;
+function freshG() { return { sample: null, rects: [], labels: [], dims: [], count: null, statics: [], t0: now() }; }
+
+function drawCells() {
+  if (!G.sample) return;
+  const arr = G.sample === 'rbc' ? RBC : WBC, draw = G.sample === 'rbc' ? drawRBC : drawWBC;
+  const m = 0.01, vx0 = V.x - V.cx / V.s - m, vx1 = V.x + (W - V.cx) / V.s + m, vy0 = V.y - V.cy / V.s - m, vy1 = V.y + (H - V.cy) / V.s + m;
+  if (arr[0].r * V.s < .6) return;
+  for (const c of arr) if (c.x > vx0 && c.x < vx1 && c.y > vy0 && c.y < vy1) draw(c);
+}
+function ring(c, col, dashed) {
+  const r = c.r * V.s + Math.max(2, c.r * V.s * .25);
+  ctx.strokeStyle = col; ctx.lineWidth = r > 8 ? 2.5 : 1.6;
+  if (dashed) ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.arc(X(c.x), Y(c.y), Math.max(r, 2.5), 0, 6.283); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function drawGridScene() {
+  useCam();
+  drawGlass();
+  const t = now();
+  // highlight rectangles under the lines
+  for (const r of G.rects) {
+    const a = clamp((t - (r.t0 ?? G.t0)) / .6, 0, 1);
+    ctx.globalAlpha = a; rectW(r.x, r.y, r.w, r.h, r.fill, null); ctx.globalAlpha = 1;
+  }
+  drawCells();
+  drawRuling(0, 0); drawRuling(0, RB_OFF);
+  for (const r of G.rects) if (r.stroke) { const a = clamp((t - (r.t0 ?? G.t0)) / .6, 0, 1); ctx.globalAlpha = a; rectW(r.x, r.y, r.w, r.h, null, r.stroke, r.lw || 2.5); ctx.globalAlpha = 1; }
+  // static (already counted) regions
+  for (const st of G.statics) {
+    for (const e of st.seq) ring(e.c, '#2fbf7f');
+    if (st.showExcl) for (const c of st.excl) ring(c, '#e5544b', true);
+  }
+  // running count animation
+  const C = G.count;
+  if (C) {
+    const n = Math.min(C.ct.seq.length, Math.floor(Math.max(0, t - C.t0) * C.rate));
+    if (n < C.ct.seq.length && n > 0) { const sq = C.ct.seq[n].sq; rectW(sq[0], sq[1], sq[2], sq[3], 'rgba(245,177,61,.18)', '#f5b13d', 2.5); }
+    for (let i = 0; i < n; i++) ring(C.ct.seq[i].c, '#2fbf7f');
+    if (n >= C.ct.seq.length || C.showExcl) for (const c of C.ct.excl) ring(c, '#e5544b', true);
+    const el = $('#counter');
+    el.style.display = 'block';
+    el.innerHTML = `<div class="t">${C.title}</div><div class="n">${n}</div>${n >= C.ct.seq.length ? `<div style="color:var(--ok)">✓ ${C.doneText || 'square done'}</div><div style="margin-top:4px"><span style="color:#ff7b72">◌</span> ${C.ct.excl.length} on bottom/right lines not counted</div>` : '<div>counting…</div>'}`;
+  }
+  // coverslip (fades as we zoom in — we look through it)
+  const ca = clamp((60 - V.s) / 45, 0, 1);
+  if (ca > 0) { ctx.globalAlpha = ca; rectW(...COVER, 'rgba(255,255,255,.16)', 'rgba(255,255,255,.65)', 1.5); ctx.globalAlpha = 1; }
+  for (const d of G.dims) { const a = clamp((t - (d.t0 ?? G.t0)) / .6, 0, 1); ctx.globalAlpha = a; dimW(d.x0, d.y0, d.x1, d.y1, d.text, d.off, d.col); ctx.globalAlpha = 1; }
+  for (const l of G.labels) {
+    const a = clamp((t - (l.t0 ?? G.t0)) / .6, 0, 1);
+    if (l.minS && V.s < l.minS) continue;
+    pill(X(l.x), Y(l.y), l.text, { alpha: a, color: l.color, border: l.border, size: l.size, bg: l.bg });
+  }
+  drawScaleBar();
+}
+function drawScaleBar() {
+  const targetPx = clamp(W * .18, 80, 170);
+  const mm = targetPx / V.s;
+  const p = Math.pow(10, Math.floor(Math.log10(mm)));
+  let L = p; for (const m of [1, 2, 2.5, 5, 10]) if (p * m <= mm) L = p * m;
+  const px = L * V.s, x = 18, y = H - 22;
+  const txt = (L >= 1 ? `${+L.toFixed(2)} mm` : `${+(L * 1000).toFixed(1)} µm`) + `  ·  view ${(W / V.s).toFixed(W / V.s < 1 ? 3 : 1)} mm wide`;
+  ctx.font = '600 12px sans-serif';
+  const bw = Math.max(px, ctx.measureText(txt).width);
+  ctx.fillStyle = 'rgba(10,16,24,.8)'; roundRect(x - 8, y - 26, bw + 16, 38, 8); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + px, y); ctx.stroke();
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 4); ctx.moveTo(x + px, y - 5); ctx.lineTo(x + px, y + 4); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(txt, x, y - 10);
+}
+
+/* =========================================================
+   Custom drawings
+   ========================================================= */
+// --- Slide: anatomy (top view + cross section) ---
+function drawAnatomy(st, tt) {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  const k = Math.min(W * .86 / SL.w, H * .44 / SL.h);
+  V = { x: SL.x + SL.w / 2, y: SL.y + SL.h / 2, s: k, cx: W / 2, cy: H * .05 + SL.h * k / 2 };
+  drawGlass();
+  ctx.fillStyle = '#0b1118'; // re-darken outside slide is already dark
+  drawRuling(0, 0); drawRuling(0, RB_OFF);
+  // coverslip in top view after step 2
+  if (st >= 2) { const a = clamp(tt / 1.2, 0, 1); ctx.globalAlpha = a; rectW(...COVER, 'rgba(255,255,255,.18)', 'rgba(255,255,255,.8)', 1.5); ctx.globalAlpha = 1; }
+  // labels top view
+  pill(X(1.5), Y(-5.9), 'Platform A · ruled grid', { size: 12 });
+  pill(X(1.5), Y(24), 'Platform B · ruled grid', { size: 12 });
+  pill(X(-6.5), Y(9), 'H-shaped moat', { size: 12, color: '#bfe3f5' });
+  pill(X(-22), Y(-4.5), 'support bar', { size: 11, color: '#cfe6f2', bold: false });
+  pill(X(26), Y(-4.5), 'support bar', { size: 11, color: '#cfe6f2', bold: false });
+  // section line
+  if (st >= 1) {
+    ctx.strokeStyle = '#f5b13d'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(SL.x) - 6, Y(1.5)); ctx.lineTo(X(SL.x + SL.w) + 6, Y(1.5)); ctx.stroke(); ctx.setLineDash([]);
+    pill(X(SL.x) - 2, Y(1.5), 'A', { size: 11, color: '#f5b13d' }); pill(X(SL.x + SL.w) + 2, Y(1.5), "A'", { size: 11, color: '#f5b13d' });
+  }
+  if (st < 1) return;
+  // --- cross section along A–A' (heights exaggerated) ---
+  const a1 = clamp(tt / .8, 0, 1) * (st === 1 ? 1 : 1) ;
+  const top = H * .58, base = H * .9;
+  const sx = x => X(x);
+  const supH = (base - top) * .62, gapPx = (base - top) * .12, moatH = (base - top) * .22;
+  const ySup = base - supH, yPlat = ySup + gapPx, yMoat = base - moatH;
+  ctx.globalAlpha = st === 1 ? a1 : 1;
+  ctx.fillStyle = '#9dbccc'; ctx.strokeStyle = '#d6e7ef'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(sx(SL.x), base); ctx.lineTo(sx(SL.x), ySup); ctx.lineTo(sx(-8), ySup); ctx.lineTo(sx(-8), yMoat);
+  ctx.lineTo(sx(-5), yMoat); ctx.lineTo(sx(-5), yPlat); ctx.lineTo(sx(8), yPlat); ctx.lineTo(sx(8), yMoat);
+  ctx.lineTo(sx(11), yMoat); ctx.lineTo(sx(11), ySup); ctx.lineTo(sx(SL.x + SL.w), ySup); ctx.lineTo(sx(SL.x + SL.w), base); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // grid marks on platform
+  ctx.strokeStyle = '#2a3a4c'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 12; i++) { const x = sx(0) + i * (sx(3) - sx(0)) / 12; ctx.beginPath(); ctx.moveTo(x, yPlat); ctx.lineTo(x, yPlat + 4); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  pill(sx(-24), base + 16, 'support (0.1 mm higher)', { size: 11 });
+  pill(sx(1.5), base + 16, 'platform with grid', { size: 11 });
+  pill(sx(9.5), yMoat - 14, 'moat', { size: 11, color: '#bfe3f5' });
+  pill(W / 2, top - 30, "Cross-section A–A'  (heights exaggerated)", { size: 12, color: '#f5b13d', bg: 'rgba(0,0,0,0)' });
+  if (st < 2) return;
+  // coverslip lowering
+  const p = st === 2 ? ease(clamp(tt / 1.6, 0, 1)) : 1;
+  const csTop = lerp(top - 6, ySup - 8, p);
+  ctx.fillStyle = 'rgba(220,240,255,.55)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+  ctx.fillRect(sx(COVER[0]), csTop, sx(COVER[0] + COVER[2]) - sx(COVER[0]), 8); ctx.strokeRect(sx(COVER[0]), csTop, sx(COVER[0] + COVER[2]) - sx(COVER[0]), 8);
+  pill(sx(COVER[0] + COVER[2]) + 46, csTop + 4, 'coverslip', { size: 11 });
+  if (p >= 1) {
+    // Newton's rings hint (rainbow at supports)
+    for (const xx of [COVER[0] + 1.2, COVER[0] + COVER[2] - 1.2]) {
+      const g = ctx.createLinearGradient(sx(xx) - 10, 0, sx(xx) + 10, 0);
+      ['#f55', '#fb3', '#5e5', '#5cf', '#a6f'].forEach((c, i) => g.addColorStop(i / 4, c));
+      ctx.fillStyle = g; ctx.globalAlpha = .7 + .3 * Math.sin(now() * 3); ctx.fillRect(sx(xx) - 10, ySup - 3, 20, 3); ctx.globalAlpha = 1;
+    }
+    // gap arrow
+    const gx = sx(6.5);
+    arrow(gx, ySup, gx, yPlat, '#f5b13d', 2);
+    pill(gx + 62, (ySup + yPlat) / 2, '0.1 mm gap', { size: 12, color: '#f5b13d', border: '#f5b13d' });
+  }
+  if (st < 3) return;
+  // capillary filling
+  const f = clamp(tt / 3, 0, 1);
+  const x0 = sx(-5), x1 = sx(8);
+  ctx.fillStyle = 'rgba(229,84,75,.55)';
+  ctx.fillRect(x0, ySup, (x1 - x0) * f, yPlat - ySup);
+  // pipette tip
+  const tipX = x0 - 18, tipY = ySup - 4;
+  ctx.fillStyle = '#cfe6f2';
+  ctx.beginPath(); ctx.moveTo(tipX - 60, tipY - 70); ctx.lineTo(tipX - 48, tipY - 76); ctx.lineTo(tipX + 4, tipY); ctx.lineTo(tipX - 2, tipY + 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(229,84,75,.85)'; ctx.beginPath(); ctx.arc(tipX + 4, tipY + 2, 4, 0, 6.283); ctx.fill();
+  pill(lerp(x0, x1, f / 2) || x0, ySup - 30, f < 1 ? 'capillary action pulls fluid in →' : 'grid area filled — no overflow into moat', { size: 11, color: '#ff9b93' });
+  // also fill platform A in top view
+  V = { x: SL.x + SL.w / 2, y: SL.y + SL.h / 2, s: k, cx: W / 2, cy: H * .05 + SL.h * k / 2 };
+  ctx.globalAlpha = .35; rectW(PA[0], PA[1], PA[2] * f, PA[3], '#e5544b'); ctx.globalAlpha = 1;
+}
+
+// --- Slide: pipettes ---
+function drawPipettes(st, tt) {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  const P = [
+    { name: 'RBC pipette · red bead', bead: '#e5544b', top: '101', dil: '1 : 200', fluid: "Hayem's fluid", mix: [231, 150, 150], dcol: 'rgba(170,215,240,.55)' },
+    { name: 'WBC pipette · white bead', bead: '#f4f6f8', top: '11', dil: '1 : 20', fluid: "Turk's fluid", mix: [190, 165, 235], dcol: 'rgba(185,165,240,.55)' }
+  ];
+  P.forEach((p, i) => {
+    const cy = H * (.25 + .42 * i);
+    const rock = st === 3 ? Math.sin(now() * 7) * .05 * clamp(3 - tt, 0, 1) : 0;
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(rock); ctx.translate(-W / 2, -cy);
+    const x0 = W * .05, xs = W * .5, bw = W * .2, bh = Math.min(H * .12, 70), xe = xs + bw, xm = xe + W * .07, xr = W * .96, th = 10;
+    const m05 = lerp(x0, xs, .5);
+    // fluid state
+    const T = st >= 1 ? (st === 1 ? clamp(tt / 1.5, 0, 1) : 1) : 0;             // blood aspiration
+    const F = st >= 2 ? (st === 2 ? clamp(tt / 2.6, 0, 1) : 1) : 0;             // diluent aspiration
+    const M = st >= 3 ? (st === 3 ? clamp(tt / 2.5, 0, 1) : 1) : 0;             // mixing
+    const D = st >= 4 ? clamp(tt / 3.2, 0, 1) : 0;                              // discard
+    // glass outline: stem
+    ctx.fillStyle = 'rgba(200,225,238,.10)'; ctx.strokeStyle = '#a8c6d6'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0 - 10, cy - 3); ctx.lineTo(x0, cy - th / 2); ctx.lineTo(xs, cy - th / 2); ctx.lineTo(xs, cy + th / 2); ctx.lineTo(x0, cy + th / 2); ctx.lineTo(x0 - 10, cy + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // bulb
+    ctx.beginPath(); ctx.ellipse(xs + bw / 2, cy, bw / 2, bh / 2, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+    // short stem + rubber tube
+    ctx.beginPath(); ctx.rect(xe, cy - th / 2, xm - xe, th); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c47a3a'; ctx.fillRect(xm, cy - th / 2 - 2, xr - xm, th + 4);
+    // fluids in stem
+    const stemFill = (a, b, col) => { ctx.fillStyle = col; ctx.fillRect(a, cy - th / 2 + 1.5, b - a, th - 3); };
+    if (F === 0 && T > 0) stemFill(x0 - 8, lerp(x0, m05, T), '#b3261e');
+    if (F > 0) {
+      const u = clamp(F / .3, 0, 1);         // blood slug moves into bulb
+      const dcol = M > 0 && D > .5 ? `rgba(${p.mix},.9)` : p.dcol;
+      stemFill(x0 - 8, xs, dcol);
+      if (u < 1) stemFill(lerp(x0, xs, u * .8), lerp(m05, xs + 4, u), '#b3261e');
+      // bulb liquid
+      ctx.save(); ctx.beginPath(); ctx.ellipse(xs + bw / 2, cy, bw / 2 - 2, bh / 2 - 2, 0, 0, 6.283); ctx.clip();
+      const lvl = clamp((F - .2) / .8, 0, 1);
+      const mixed = `rgba(${p.mix},${.55 + .35 * M})`;
+      ctx.fillStyle = M > 0 ? mixed : p.dcol; ctx.fillRect(xs, cy - bh / 2, bw * lvl, bh);
+      if (lvl > 0 && M < 1) {   // red streaks before mixing
+        ctx.strokeStyle = `rgba(179,38,30,${.85 * (1 - M)})`; ctx.lineWidth = 3;
+        for (let s = 0; s < 3; s++) { ctx.beginPath(); for (let x = 0; x <= bw * lvl; x += 6) { const yy = cy + Math.sin(x / 18 + s * 2 + now() * 2 * M) * bh * .25 + (s - 1) * 8; x === 0 ? ctx.moveTo(xs + x, yy) : ctx.lineTo(xs + x, yy); } ctx.stroke(); }
+      }
+      ctx.restore();
+      if (F >= 1) stemFill(xe, xm - 2, p.dcol);
+    }
+    // bead
+    const bx = xs + bw / 2 + (st === 3 ? Math.sin(now() * 7) * bw * .3 * clamp(3 - tt, 0, 1) : 0) + (F > 0 ? 0 : bw * .25);
+    ctx.fillStyle = p.bead; ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, cy + bh * .18, 7, 0, 6.283); ctx.fill(); ctx.stroke();
+    // marks
+    ctx.fillStyle = '#e9eff6'; ctx.strokeStyle = '#e9eff6'; ctx.font = '600 13px sans-serif'; ctx.textAlign = 'center';
+    for (const [x, t] of [[m05, '0.5'], [xs, '1'], [xm - 6, p.top]]) { ctx.beginPath(); ctx.moveTo(x, cy - th / 2 - 8); ctx.lineTo(x, cy - th / 2); ctx.stroke(); ctx.fillText(t, x, cy - th / 2 - 12); }
+    ctx.restore();
+    // titles
+    ctx.textAlign = 'left'; ctx.font = '700 15px sans-serif'; ctx.fillStyle = i ? '#cbb8ff' : '#ff8d84';
+    ctx.fillText(p.name, x0, cy - bh / 2 - 22);
+    ctx.font = '13px sans-serif'; ctx.fillStyle = '#95a7bb';
+    ctx.fillText(`blood to 0.5 → ${p.fluid} to ${p.top}  ⇒  dilution ${p.dil}`, x0, cy - bh / 2 - 4);
+    // stage captions
+    let cap = '';
+    if (st === 1) cap = 'Suck blood exactly to mark 0.5';
+    if (st === 2) cap = `Suck ${p.fluid} up to mark ${p.top}`;
+    if (st === 3) cap = 'Rotate / shake 2–3 min — bead mixes the bulb';
+    if (st === 4) cap = D < .55 ? 'Discard first 2–3 drops (stem fluid has no cells)' : 'Charge the chamber at the coverslip edge';
+    if (cap) pill(W / 2, cy + bh / 2 + 26, cap, { size: 12, color: '#f5b13d' });
+    // drops
+    if (st === 4) {
+      const dropT = (D * 3.2) % 1.06, xd = x0 - 12;
+      const isMix = D > .55;
+      const yd = cy + 8 + dropT * 60;
+      ctx.fillStyle = isMix ? `rgb(${p.mix})` : p.dcol;
+      ctx.beginPath(); ctx.arc(xd, yd, 5, 0, 6.283); ctx.fill();
+      if (!isMix) { ctx.fillStyle = '#95a7bb'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✗ discard', xd + 4, cy + 84); }
+      else { ctx.fillStyle = '#9dbccc'; ctx.fillRect(xd - 30, cy + 74, 70, 8); ctx.fillStyle = '#95a7bb'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('chamber', xd + 5, cy + 96); }
+    }
+  });
+  // bulb volume brace
+  if (st >= 2) {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#95a7bb'; ctx.font = '12px sans-serif';
+    ctx.fillText('bulb = 100 parts (RBC) / 10 parts (WBC) → only the bulb is mixed', W * .6, H * .97);
+  }
+}
+
+// --- Slide: isometric volume for calculations ---
+function drawCalc(type, st, tt) {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  const isW = type === 'wbc';
+  const foot = isW ? 3 : 1;                 // mm footprint drawn
+  const k = Math.min(W / (foot * 2.1), H / (foot * 1.45));
+  const cx = W / 2, cy = H * .14;
+  const P = (x, y, z) => [cx + (x - y) * k * .866, cy + (x + y) * k * .5 - z * k];
+  const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } };
+  // floor
+  poly([P(0, 0, 0), P(foot, 0, 0), P(foot, foot, 0), P(0, foot, 0)], '#e9f0f4', '#2a3a4c');
+  const div = isW ? 12 : 5, step = foot / div;
+  ctx.strokeStyle = '#5b6d80'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 1; i < div; i++) { let a = P(i * step, 0, 0), b = P(i * step, foot, 0); ctx.moveTo(...a); ctx.lineTo(...b); a = P(0, i * step, 0); b = P(foot, i * step, 0); ctx.moveTo(...a); ctx.lineTo(...b); }
+  ctx.stroke();
+  ctx.strokeStyle = '#1b2733'; ctx.lineWidth = 2.2; ctx.beginPath();
+  const big = isW ? 1 : .2;
+  for (let i = 0; i <= foot / big + .01; i++) { let a = P(i * big, 0, 0), b = P(i * big, foot, 0); ctx.moveTo(...a); ctx.lineTo(...b); a = P(0, i * big, 0); b = P(foot, i * big, 0); ctx.moveTo(...a); ctx.lineTo(...b); }
+  ctx.stroke();
+  // boxes
+  const boxes = isW ? WBC_SQ.map(([x, y]) => [x, y, 1]) : RBC_MED.map(([i, j]) => [i * .2, j * .2, .2]);
+  const col = isW ? [154, 123, 240] : [229, 84, 75];
+  const hFull = isW ? .32 : .16;            // exaggerated depth
+  const rise = st >= 1 ? (st === 1 ? ease(clamp(tt / 1.4, 0, 1)) : 1) : 0;
+  const h = hFull * rise;
+  boxes.slice().sort((a, b) => (a[0] + a[1]) - (b[0] + b[1])).forEach(([x, y, s], idx) => {
+    if (h <= 0) { poly([P(x, y, 0), P(x + s, y, 0), P(x + s, y + s, 0), P(x, y + s, 0)], `rgba(${col},.45)`, `rgb(${col})`); return; }
+    poly([P(x + s, y, 0), P(x + s, y + s, 0), P(x + s, y + s, h), P(x + s, y, h)], `rgba(${col.map(v => v * .6)},.92)`, '#111');
+    poly([P(x, y + s, 0), P(x + s, y + s, 0), P(x + s, y + s, h), P(x, y + s, h)], `rgba(${col.map(v => v * .8)},.92)`, '#111');
+    poly([P(x, y, h), P(x + s, y, h), P(x + s, y + s, h), P(x, y + s, h)], `rgba(${col},.95)`, '#111');
+  });
+  // labels per box
+  const cts = isW ? WBC_CT : RBC_CT;
+  boxes.forEach(([x, y, s], i) => {
+    const p = P(x + s / 2, y + s / 2, h + .02);
+    pill(p[0], p[1], st >= 2 ? `n${i + 1} = ${cts[i].n}` : `${i + 1}`, { size: 12, color: '#fff' });
+  });
+  // dimension annotations
+  if (st >= 1) {
+    const s0 = boxes[1];
+    const a = P(s0[0], s0[1], h), b = P(s0[0] + s0[2], s0[1], h);
+    pill((a[0] + b[0]) / 2 + 4, (a[1] + b[1]) / 2 - 16, isW ? '1 mm' : '0.2 mm', { size: 12, color: '#f5b13d', border: '#f5b13d' });
+    const c = P(s0[0] + s0[2], s0[1] + s0[2], 0), d = P(s0[0] + s0[2], s0[1] + s0[2], h);
+    arrow(c[0] + 14, c[1], d[0] + 14, d[1], '#f5b13d', 2);
+    pill(Math.min(c[0] + 64, W - 50), (c[1] + d[1]) / 2 + (c[0] + 64 > W - 50 ? 26 : 0), '0.1 mm deep', { size: 12, color: '#f5b13d', border: '#f5b13d' });
+  }
+  // result card
+  if (st >= 2) {
+    const lines = isW ? [
+      `Volume counted = 4 × (1 × 1 × 0.1) = 0.4 mm³`,
+      `Cells seen  N = ${WBC_CT.map(c => c.n).join(' + ')} = ${N_WBC}`,
+      st >= 3 ? `WBC/µL = N × 20 ÷ 0.4 = N × 50 = ${fmt(N_WBC * 50)}` : ''
+    ] : [
+      `Volume counted = 5 × (0.2 × 0.2 × 0.1) = 0.02 mm³`,
+      `Cells seen  N = ${RBC_CT.map(c => c.n).join(' + ')} = ${N_RBC}`,
+      st >= 3 ? `RBC/µL = N × 200 ÷ 0.02 = N × 10,000 = ${(N_RBC / 100).toFixed(2)} million` : ''
+    ];
+    const bw = Math.min(W - 30, 600), bx = (W - bw) / 2, by = H - 120;
+    ctx.fillStyle = 'rgba(10,16,24,.92)'; ctx.strokeStyle = isW ? '#9a7bf0' : '#e5544b'; ctx.lineWidth = 1.5;
+    roundRect(bx, by, bw, 104, 12); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => { if (!l) return; ctx.font = i === 2 ? '800 17px sans-serif' : '600 14px sans-serif'; ctx.fillStyle = i === 2 ? '#3ecf8e' : '#e9eff6'; ctx.fillText(l, bx + 18, by + 22 + i * 30, bw - 30); });
+  }
+}
+
+// --- Slide: boundary rule ---
+const LCELLS = [[.3, .35], [.62, .3], [.45, .6], [.75, .68], [.25, .75], [.4, .02], [.8, -.03], [-.02, .45], [.03, .86], [.55, 1.01], [.2, .97], [.98, .4], [1.03, .82], [.01, 0], [.99, 1], [.99, .02], [.02, .99]];
+function drawLRule(st, tt) {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  const L = Math.min(W * .42, H * .66), ox = W / 2 - L * (st >= 4 ? .95 : .5), oy = H / 2 - L / 2, r = .075;
+  const sq = (x, a) => { ctx.globalAlpha = a; ctx.fillStyle = '#e9f0f4'; ctx.fillRect(x, oy, L, L); ctx.globalAlpha = 1; };
+  sq(ox, 1);
+  if (st >= 4) sq(ox + L, clamp(tt / .6, 0, 1) * .55);
+  // lines
+  const lineCol = (side) => {
+    if (st >= 2 && (side === 'top' || side === 'left')) return '#2fbf7f';
+    if (st >= 3 && (side === 'bottom' || side === 'right')) return '#e5544b';
+    return '#2a3a4c';
+  };
+  ctx.lineWidth = 4;
+  [['top', ox, oy, ox + L, oy], ['left', ox, oy, ox, oy + L], ['bottom', ox, oy + L, ox + L, oy + L], ['right', ox + L, oy, ox + L, oy + L]].forEach(([s, a, b, c, d]) => { ctx.strokeStyle = lineCol(s); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
+  let count = 0;
+  LCELLS.forEach(([x, y], i) => {
+    const inside = x - r > 0 && x + r < 1 && y - r > 0 && y + r < 1;
+    const counted = x + r > 0 && x + r < 1 && y + r > 0 && y + r < 1;
+    const sx = ox + x * L, sy = oy + y * L, R = r * L;
+    const a = clamp((tt - i * .05) / .4, 0, 1);
+    ctx.globalAlpha = st === 0 ? a : 1;
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
+    g.addColorStop(0, '#f4c3b6'); g.addColorStop(.45, '#efa696'); g.addColorStop(.85, '#d65d50'); g.addColorStop(1, '#b6463c');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 6.283); ctx.fill();
+    let mark = null;
+    if (st >= 1 && inside) mark = 'ok';
+    if (st >= 2 && counted && !inside) mark = 'ok';
+    if (st >= 3 && !counted) mark = 'no';
+    if (mark) {
+      ctx.lineWidth = 3; ctx.strokeStyle = mark === 'ok' ? '#2fbf7f' : '#e5544b';
+      if (mark === 'no') ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(sx, sy, R + 5, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = mark === 'ok' ? '#2fbf7f' : '#e5544b'; ctx.font = `800 ${R * .9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(mark === 'ok' ? '✓' : '✗', sx, sy + 1);
+      if (mark === 'ok') count++;
+    }
+    if (st >= 4 && !counted && x + r >= 1 && y + r < 1 && y - r > 0) {  // counted in the right-hand neighbour
+      ctx.strokeStyle = '#2fbf7f'; ctx.lineWidth = 2; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.arc(sx, sy, R + 10, -1.2, 1.2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+  });
+  // side labels
+  pill(ox + L / 2, oy - 22, st >= 2 ? 'TOP line → count' : 'top', { size: 12, color: st >= 2 ? '#3ecf8e' : '#95a7bb' });
+  pill(ox - 8, oy + L / 2 - 30, st >= 2 ? 'LEFT → count' : 'left', { size: 12, color: st >= 2 ? '#3ecf8e' : '#95a7bb' });
+  pill(ox + L / 2, oy + L + 24, st >= 3 ? 'BOTTOM line → do not count' : 'bottom', { size: 12, color: st >= 3 ? '#ff7b72' : '#95a7bb' });
+  pill(ox + L + 8, oy + L / 2 + 30, st >= 3 ? 'RIGHT → do not count' : 'right', { size: 12, color: st >= 3 ? '#ff7b72' : '#95a7bb' });
+  if (st >= 4) pill(ox + L * 1.5, oy + L / 2 - 50, 'next square: these touch its LEFT line → counted here', { size: 11, color: '#3ecf8e' });
+  if (st >= 1) pill(W / 2, H - 26, `Counted in this square: ${count}`, { size: 15, color: '#3ecf8e', border: '#3ecf8e' });
+}
+
+// --- Slide: summary ---
+function drawSummary(st, tt) {
+  ctx.fillStyle = '#0b1118'; ctx.fillRect(0, 0, W, H);
+  const cardW = Math.min(W * .44, 380), gap = W * .04, ch = Math.min(H * .78, 470), top = (H - ch) / 2;
+  [['wbc', W / 2 - gap / 2 - cardW], ['rbc', W / 2 + gap / 2]].forEach(([t, x], ci) => {
+    const isW = t === 'wbc', col = isW ? '#9a7bf0' : '#e5544b';
+    const a = clamp((tt - ci * .25) / .5, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#141f2b'; ctx.strokeStyle = col; ctx.lineWidth = 2; roundRect(x, top, cardW, ch, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = '800 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(isW ? 'WBC count' : 'RBC count', x + cardW / 2, top + 34);
+    // mini grid
+    const g = cardW * .58, gx = x + (cardW - g) / 2, gy = top + 54;
+    ctx.fillStyle = '#e9f0f4'; ctx.fillRect(gx, gy, g, g);
+    ctx.strokeStyle = '#2a3a4c'; ctx.lineWidth = 1;
+    if (isW) {
+      for (const [i, j] of WBC_SQ) { ctx.fillStyle = 'rgba(154,123,240,.45)'; ctx.fillRect(gx + i * g / 3, gy + j * g / 3, g / 3, g / 3); }
+      ctx.beginPath(); for (let i = 0; i <= 12; i++) { const v = i * g / 12; ctx.moveTo(gx + v, gy); ctx.lineTo(gx + v, gy + g); ctx.moveTo(gx, gy + v); ctx.lineTo(gx + g, gy + v); } ctx.globalAlpha = a * .35; ctx.stroke(); ctx.globalAlpha = a;
+      ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 3; i++) { const v = i * g / 3; ctx.moveTo(gx + v, gy); ctx.lineTo(gx + v, gy + g); ctx.moveTo(gx, gy + v); ctx.lineTo(gx + g, gy + v); } ctx.stroke();
+    } else {
+      for (const [i, j] of RBC_MED) { ctx.fillStyle = 'rgba(229,84,75,.5)'; ctx.fillRect(gx + i * g / 5, gy + j * g / 5, g / 5, g / 5); }
+      ctx.beginPath(); for (let i = 0; i <= 20; i++) { const v = i * g / 20; ctx.moveTo(gx + v, gy); ctx.lineTo(gx + v, gy + g); ctx.moveTo(gx, gy + v); ctx.lineTo(gx + g, gy + v); } ctx.globalAlpha = a * .3; ctx.stroke(); ctx.globalAlpha = a;
+      ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 5; i++) { const v = i * g / 5; ctx.moveTo(gx + v, gy); ctx.lineTo(gx + v, gy + g); ctx.moveTo(gx, gy + v); ctx.lineTo(gx + g, gy + v); } ctx.stroke();
+    }
+    const rows = isW ? [
+      ['Diluent', "Turk's (1 : 20)"], ['Area counted', '4 large = 4 mm²'], ['Volume', '0.4 mm³'], ['Objective', 'Low power 10×'], ['Factor', 'N × 50'], ['Normal', '4,000–11,000 /µL']
+    ] : [
+      ['Diluent', "Hayem's (1 : 200)"], ['Area counted', '5 medium = 0.2 mm²'], ['Volume', '0.02 mm³'], ['Objective', 'High power 40×'], ['Factor', 'N × 10,000'], ['Normal', 'M 4.5–5.5 · F 4.0–5.0 million/µL']
+    ];
+    ctx.font = '13px sans-serif'; ctx.textAlign = 'left';
+    rows.forEach(([k, v], i) => {
+      const yy = gy + g + 26 + i * 24;
+      ctx.fillStyle = '#95a7bb'; ctx.fillText(k, x + 16, yy);
+      ctx.fillStyle = k === 'Factor' ? '#3ecf8e' : '#e9eff6'; ctx.font = k === 'Factor' ? '800 14px sans-serif' : '600 13px sans-serif';
+      ctx.fillText(v, x + 16 + cardW * .36, yy, cardW * .6); ctx.font = '13px sans-serif';
+    });
+    ctx.globalAlpha = 1;
+  });
+}
+
+// --- Title backdrop ---
+function drawTitle() {
+  const t = now() * .12;
+  const z = (Math.sin(t) + 1) / 2;   // 0..1
+  const s0 = fitRect(VIEWS.ruled).s, s1 = fitRect(VIEWS.med1).s;
+  cam.s = Math.exp(lerp(Math.log(s0), Math.log(s1), ease(z)));
+  cam.x = lerp(1.5, 1.1, ease(z)); cam.y = lerp(1.5, 1.1, ease(z));
+  drawGridScene();
+  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+  g.addColorStop(0, 'rgba(11,17,24,0)'); g.addColorStop(1, 'rgba(11,17,24,.85)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* =========================================================
+   Slides
+   ========================================================= */
+const L = (x, y, text, o = {}) => ({ x, y, text, ...o });
+const SLIDES = [
+  {
+    sub: 'Haematology practical', title: 'The Neubauer Chamber',
+    body: `<p class="s" data-s="0">A <b class="a">haemocytometer</b> is a thick glass slide with a microscopic grid of known size, sitting exactly <b class="y">0.1 mm</b> below a coverslip. Every square is the floor of a tiny box of known volume — so counting cells in a few boxes tells us how many cells are in 1 µL of blood.</p>
+    <ul class="s" data-s="1"><li>How the chamber is built</li><li>Diluting blood with RBC &amp; WBC pipettes</li><li>Zooming from the slide down to a 50 µm square</li><li>Counting WBCs and RBCs — and the boundary rule</li><li>Deriving <b class="w">N × 50</b> and <b class="r">N × 10,000</b></li></ul>
+    <p class="s" data-s="1" style="color:var(--muted);font-size:13px">Navigate with <span class="key">→</span> <span class="key">←</span> or <span class="key">Space</span>. On microscope slides you can scroll to zoom and drag to pan.</p>`,
+    steps: 2, kind: 'title'
+  },
+  {
+    sub: 'Mechanism', title: 'How the chamber is built',
+    body: `<p class="s" data-s="0">A thick glass slide has an <b class="a">H-shaped moat</b>. It isolates two raised <b>platforms</b> (A and B), each engraved with a <b>3 mm × 3 mm ruled grid</b>.</p>
+    <p class="s" data-s="1">In cross-section, the outer <b>support bars</b> stand exactly <b class="y">0.1 mm higher</b> than the platforms.</p>
+    <p class="s" data-s="2">The coverslip rests on the supports, leaving a gap of exactly <b class="y">0.1 mm</b> above the grid. Press it gently until rainbow <b>Newton's rings</b> appear — proof of correct contact and depth.</p>
+    <p class="s" data-s="3">Touch the pipette tip to the coverslip edge: <b>capillary action</b> fills the space over the platform. Do not overfill into the moat. Let cells settle 2–3 minutes.</p>
+    <div class="eq s" data-s="3">every grid square = floor of a box<br>volume = area × 0.1 mm</div>`,
+    steps: 4, kind: 'anatomy'
+  },
+  {
+    sub: 'Sample preparation', title: 'Diluting blood: Thoma pipettes',
+    body: `<p class="s" data-s="0">Whole blood is far too crowded to count, so it is diluted. Each pipette has a <b>mixing bulb</b> with a bead.</p>
+    <p class="s" data-s="1">Draw blood exactly to <b>0.5</b>.</p>
+    <p class="s" data-s="2"><b class="r">RBC pipette</b>: diluent to <b>101</b> → bulb holds 100 parts, 0.5 is blood → <b class="r">1 : 200</b>.<br><b class="w">WBC pipette</b>: diluent to <b>11</b> → bulb holds 10 parts → <b class="w">1 : 20</b>.</p>
+    <p class="s" data-s="3">Mix 2–3 minutes. <b class="w">Turk's fluid</b> = 2 % glacial acetic acid (lyses RBCs) + gentian violet (stains WBC nuclei). <b class="r">Hayem's fluid</b> (NaCl, Na₂SO₄, HgCl₂) is isotonic and keeps RBCs intact.</p>
+    <p class="s" data-s="4">The stem's fluid (1 part) never mixed, so <b>discard the first 2–3 drops</b>, then charge the chamber.</p>
+    <p class="s" data-s="4" style="color:var(--muted);font-size:13px">Modern equivalent: 20 µL blood + 380 µL Turk's = 1:20; 10 µL + 1990 µL Hayem's = 1:200.</p>`,
+    steps: 5, kind: 'pipette'
+  },
+  {
+    sub: 'Zoom in · zoom out', title: 'From the slide to the grid',
+    body: `<p class="s" data-s="0">The whole slide is about <b>75 mm × 32 mm</b>. The two ruled areas are tiny silver squares on the platforms.</p>
+    <p class="s" data-s="1">Zoom to platform A: the ruled area is just <b class="y">3 mm × 3 mm</b>.</p>
+    <p class="s" data-s="2">It is divided into <b>9 large squares</b>, each <b>1 mm × 1 mm</b>, bordered by triple lines.</p>
+    <p class="s" data-s="3">The <b class="w">4 corner squares (W)</b> are used for WBC. The <b class="r">central square (R)</b> is used for RBC.</p>
+    <p class="s" data-s="4">Zoom into the central square: it is finely ruled into <b>25 medium squares</b>, each split into 16 — <b>400 smallest squares</b>.</p>
+    <p class="s" data-s="5">…and zoom back out: everything you just saw is a speck on the slide. Watch the <b>scale bar</b> bottom-left.</p>`,
+    steps: 6, kind: 'grid',
+    step(k, inst) {
+      G = freshG();
+      const V2 = [VIEWS.slide, VIEWS.platform, VIEWS.ruled, VIEWS.ruled, VIEWS.center, VIEWS.slide][k];
+      this.view = V2; flyTo(V2, inst);
+      if (k === 0 || k === 5) G.labels = [L(1.5, -6, 'Ruled area A', { size: 12 }), L(1.5, 24, 'Ruled area B', { size: 12 }), L(-6.5, 9, 'moat', { size: 12 }), L(1.5, 9, 'coverslip', { size: 11, color: '#cfe6f2' })];
+      if (k === 1) { G.rects = [{ x: 0, y: 0, w: 3, h: 3, stroke: '#f5b13d', lw: 2 }]; G.labels = [L(1.5, -1.2, '3 mm × 3 mm ruled area', { color: '#f5b13d', border: '#f5b13d' })]; }
+      if (k >= 2 && k <= 3) {
+        G.dims = [{ x0: 0, y0: 0, x1: 3, y1: 0, text: '3 mm', off: 26 }, { x0: 0, y0: 0, x1: 0, y1: 1, text: '1 mm', off: 30 }];
+        if (k === 3) {
+          G.rects = WBC_SQ.map(([x, y]) => ({ x, y, w: 1, h: 1, fill: 'rgba(154,123,240,.35)' })).concat([{ x: 1, y: 1, w: 1, h: 1, fill: 'rgba(229,84,75,.33)' }]);
+          G.labels = WBC_SQ.map(([x, y]) => L(x + .5, y + .5, 'W', { size: 22, color: '#cbb8ff' })).concat([L(1.5, 1.5, 'R', { size: 22, color: '#ff8d84' })]);
+        } else G.labels = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].map(([x, y], i) => L(x + .5, y + .5, String(i + 1), { size: 16 }));
+      }
+      if (k === 4) { G.rects = [{ x: 1, y: 1, w: 1, h: 1, stroke: '#e5544b', lw: 2 }]; G.dims = [{ x0: 1, y0: 1, x1: 1.2, y1: 1, text: '0.2 mm', off: 18 }]; }
+    }
+  },
+  {
+    sub: 'Understanding the space', title: 'Dimensions of every square',
+    body: `<p class="s" data-s="0">Depth everywhere = <b class="y">0.1 mm</b>. So <b>volume = area × 0.1</b>.</p>
+    <table class="s" data-s="0"><tr><th>Square</th><th>Side</th><th>Area</th><th>Volume</th></tr>
+    <tr class="s" data-s="0"><td>Large (9)</td><td>1 mm</td><td>1 mm²</td><td>0.1 mm³</td></tr>
+    <tr class="s" data-s="1"><td><b class="w">WBC sub-square</b> (16/corner)</td><td>0.25 mm</td><td>0.0625 mm²</td><td>0.00625 mm³</td></tr>
+    <tr class="s" data-s="2"><td><b class="r">Medium</b> (25 in centre)</td><td>0.2 mm</td><td>0.04 mm²</td><td>0.004 mm³</td></tr>
+    <tr class="s" data-s="3"><td><b class="r">Smallest</b> (400)</td><td>0.05 mm</td><td>0.0025 mm²</td><td>0.00025 mm³</td></tr></table>
+    <p class="s" data-s="2">Medium squares are separated by <b>triple lines</b> — zoom in and you can see all three.</p>
+    <p class="s" data-s="4">At this zoom one smallest square (50 µm) holds ~6 red cells (each ≈ 7.5 µm).</p>
+    <div class="eq s" data-s="4">1 mm³ = 1 µL  → results are reported per µL (= per mm³)</div>`,
+    steps: 5, kind: 'grid',
+    step(k, inst) {
+      G = freshG();
+      const V2 = [VIEWS.ruled, VIEWS.corner, VIEWS.center, VIEWS.med1, VIEWS.small][k];
+      this.view = V2; flyTo(V2, inst);
+      if (k === 0) G.dims = [{ x0: 0, y0: 0, x1: 1, y1: 0, text: '1 mm', off: 22 }, { x0: 0, y0: 0, x1: 0, y1: 3, text: '3 mm', off: 30 }];
+      if (k === 1) { G.rects = [{ x: 0, y: 0, w: .25, h: .25, fill: 'rgba(154,123,240,.4)' }]; G.dims = [{ x0: 0, y0: 0, x1: .25, y1: 0, text: '0.25 mm', off: 18 }, { x0: 0, y0: 0, x1: 0, y1: 1, text: '1 mm', off: 24 }]; }
+      if (k === 2) { G.rects = [{ x: 1, y: 1, w: .2, h: .2, fill: 'rgba(229,84,75,.35)' }]; G.dims = [{ x0: 1, y0: 1, x1: 1.2, y1: 1, text: '0.2 mm', off: 18 }, { x0: 1, y0: 1, x1: 1, y1: 2, text: '1 mm', off: 24 }]; }
+      if (k === 3) { G.rects = [{ x: 1, y: 1, w: .05, h: .05, fill: 'rgba(229,84,75,.35)' }]; G.dims = [{ x0: 1, y0: 1, x1: 1.05, y1: 1, text: '0.05 mm = 50 µm', off: 18 }, { x0: 1, y0: 1, x1: 1, y1: 1.2, text: '0.2 mm', off: 22 }]; G.labels = [L(1.1, 1.1, 'triple lines between medium squares', { size: 12, minS: 1000, y: 1.205 })]; }
+      if (k === 4) { G.sample = 'rbc'; G.dims = [{ x0: 1, y0: 1, x1: 1.05, y1: 1, text: '50 µm', off: 16 }]; G.rects = [{ x: 1, y: 1, w: .05, h: .05, stroke: '#f5b13d', lw: 2 }]; }
+    }
+  },
+  {
+    sub: 'WBC count · Turk\'s 1:20 · low power', title: 'Counting white cells',
+    body: `<p class="s" data-s="0">In Turk's fluid the red cells are lysed; only <b class="w">violet-nucleated WBCs</b> remain. Count in the <b>4 corner large squares</b>.</p>
+    <p class="s" data-s="1">Zoom into corner square 1. It is divided into <b>16 squares of 0.25 mm</b> to guide your eye.</p>
+    <p class="s" data-s="2">Count square-by-square in a <b>zig-zag</b> path (→ then ← on the next row) so nothing is missed. Cells on the <b class="g">top/left</b> lines count; <b class="r">bottom/right</b> don't.</p>
+    <p class="s" data-s="3">Repeat for all 4 corners. Counts in each should agree within ~10 cells, otherwise re-charge.</p>
+    <div class="eq s" data-s="3">N = n1 + n2 + n3 + n4 = <span class="big" id="nwbc"></span></div>`,
+    steps: 4, kind: 'grid',
+    step(k, inst) {
+      G = freshG(); G.sample = 'wbc';
+      const V2 = [VIEWS.ruled, VIEWS.corner, VIEWS.corner, VIEWS.ruled][k];
+      this.view = V2; flyTo(V2, inst);
+      if (k === 0 || k === 3) G.rects = WBC_SQ.map(([x, y]) => ({ x, y, w: 1, h: 1, fill: 'rgba(154,123,240,.22)', stroke: '#9a7bf0', lw: 2 }));
+      if (k === 1) G.rects = [{ x: 0, y: 0, w: 1, h: 1, stroke: '#9a7bf0', lw: 2 }];
+      if (k === 2) { G.rects = [{ x: 0, y: 0, w: 1, h: 1, stroke: '#9a7bf0', lw: 2 }]; G.count = { ct: WBC_CT[0], t0: inst ? -1e9 : now() + .4, rate: 9, title: 'Corner square 1', doneText: 'square 1 done' }; }
+      if (k === 3) {
+        G.statics = WBC_CT.map(c => ({ seq: c.seq, excl: c.excl }));
+        G.labels = WBC_CT.map((c, i) => L(WBC_SQ[i][0] + .5, WBC_SQ[i][1] + .5, `n${i + 1} = ${c.n}`, { size: 15, color: '#fff', bg: 'rgba(80,50,170,.92)' }));
+        showCounter('WBC total (4 squares)', N_WBC);
+      }
+    }
+  },
+  {
+    sub: 'WBC calculation', title: 'Why “N × 50”?',
+    body: `<p class="s" data-s="0">We counted 4 large corner squares.</p>
+    <div class="eq s" data-s="1">Area = 4 × 1 mm² = 4 mm²<br>Depth = 0.1 mm<br>Volume = 4 × 0.1 = <b>0.4 mm³</b></div>
+    <div class="eq s" data-s="2">Cells in 0.4 mm³ of <i>diluted</i> blood = N<br>Cells in 1 mm³ diluted = N ÷ 0.4<br>Undiluted (× 20) = N × 20 ÷ 0.4</div>
+    <div class="eq s" data-s="3">WBC/µL = N × 20 / 0.4 = <b>N × 50</b><br>= ${N_WBC} × 50 = <span class="big">${fmt(N_WBC * 50)} /µL</span></div>
+    <p class="s" data-s="3">Normal adult: <b>4,000 – 11,000 /µL</b>. ↑ leukocytosis (infection, leukaemia) · ↓ leukopenia (viral infection, marrow suppression, drugs).</p>
+    <p class="s" data-s="3" style="color:var(--muted);font-size:13px">General formula: cells/µL = N × dilution ÷ (area counted in mm² × 0.1)</p>`,
+    steps: 4, kind: 'calc', calc: 'wbc'
+  },
+  {
+    sub: 'RBC count · Hayem\'s 1:200 · high power', title: 'Counting red cells',
+    body: `<p class="s" data-s="0">Red cells are ~500× more numerous, so we count a much smaller area — the <b class="r">central square</b> — under high power (40×).</p>
+    <p class="s" data-s="1">Inside it, count <b>5 medium squares</b>: the 4 corners + the centre one. 5 × 16 = <b>80 smallest squares</b>.</p>
+    <p class="s" data-s="2">Zoom into medium square 1: 16 smallest squares of 50 µm each.</p>
+    <p class="s" data-s="3">Count each small square in a zig-zag. Boundary rule again: <b class="g">top &amp; left</b> in, <b class="r">bottom &amp; right</b> out.</p>
+    <p class="s" data-s="4">Total of the five medium squares:</p>
+    <div class="eq s" data-s="4">N = n1 + … + n5 = <span class="big">${N_RBC}</span></div>`,
+    steps: 5, kind: 'grid',
+    step(k, inst) {
+      G = freshG(); G.sample = 'rbc';
+      const V2 = [VIEWS.ruled, VIEWS.center, VIEWS.med1, VIEWS.med1, VIEWS.center][k];
+      this.view = V2; flyTo(V2, inst);
+      const med = RBC_MED.map(([i, j]) => ({ x: 1 + i * .2, y: 1 + j * .2, w: .2, h: .2 }));
+      if (k === 0) G.rects = [{ x: 1, y: 1, w: 1, h: 1, fill: 'rgba(229,84,75,.2)', stroke: '#e5544b', lw: 2 }];
+      if (k === 1 || k === 4) {
+        G.rects = med.map(m => ({ ...m, fill: 'rgba(245,177,61,.18)', stroke: '#f5b13d', lw: 2.5 }));
+        if (k === 1) G.labels = med.map((m, i) => L(m.x + .1, m.y + .1, String(i + 1), { size: 18, color: '#f5b13d' }));
+      }
+      if (k === 2) G.rects = [{ ...med[0], stroke: '#f5b13d', lw: 2.5 }];
+      if (k === 3) { G.rects = [{ ...med[0], stroke: '#f5b13d', lw: 2.5 }]; G.count = { ct: RBC_CT[0], t0: inst ? -1e9 : now() + .4, rate: 22, title: 'Medium square 1 (16 small)', doneText: 'square 1 done' }; }
+      if (k === 4) {
+        G.statics = RBC_CT.map(c => ({ seq: c.seq, excl: [] }));
+        G.labels = RBC_CT.map((c, i) => L(med[i].x + .1, med[i].y + .1, `n${i + 1} = ${c.n}`, { size: 14, color: '#fff', bg: 'rgba(170,40,30,.92)' }));
+        showCounter('RBC total (5 medium squares)', N_RBC);
+      }
+    }
+  },
+  {
+    sub: 'RBC calculation', title: 'Why “N × 10,000”?',
+    body: `<p class="s" data-s="0">We counted 5 medium squares of the central square.</p>
+    <div class="eq s" data-s="1">Area = 5 × (0.2 × 0.2) = 5 × 0.04 = 0.2 mm²<br>Depth = 0.1 mm<br>Volume = 0.2 × 0.1 = <b>0.02 mm³</b> (= 1/50 µL)</div>
+    <div class="eq s" data-s="2">Cells in 0.02 mm³ of diluted blood = N<br>Per mm³ diluted = N ÷ 0.02 = N × 50<br>Undiluted (× 200) = N × 50 × 200</div>
+    <div class="eq s" data-s="3">RBC/µL = N × 200 / 0.02 = <b>N × 10,000</b><br>= ${N_RBC} × 10,000 = <span class="big">${(N_RBC / 100).toFixed(2)} million/µL</span></div>
+    <p class="s" data-s="3">Normal: men <b>4.5–5.5</b>, women <b>4.0–5.0 million/µL</b>. ↓ anaemia · ↑ polycythaemia, dehydration, high altitude.</p>`,
+    steps: 4, kind: 'calc', calc: 'rbc'
+  },
+  {
+    sub: 'Avoid double counting', title: 'The boundary (L) rule',
+    body: `<p class="s" data-s="0">Some cells sit on the lines. If both neighbouring squares counted them, they'd be counted twice.</p>
+    <p class="s" data-s="1">Cells fully inside: <b class="g">count</b>.</p>
+    <p class="s" data-s="2">Cells touching the <b class="g">top</b> or <b class="g">left</b> line: <b class="g">count</b>.</p>
+    <p class="s" data-s="3">Cells touching the <b class="r">bottom</b> or <b class="r">right</b> line: <b class="r">do not count</b>. (Corner cells follow the same logic.)</p>
+    <p class="s" data-s="4">Those excluded cells are not lost — they touch the <i>top/left</i> line of the next square and are counted there. Every cell is counted exactly once.</p>`,
+    steps: 5, kind: 'lrule'
+  },
+  {
+    sub: 'Recap & accuracy', title: 'Summary, normal values & errors',
+    body: `<p class="s" data-s="0"><b class="a">General rule</b>: cells/µL = N × dilution ÷ (area mm² × 0.1 mm)</p>
+    <p class="s" data-s="1"><b>Sources of error</b></p>
+    <ul class="s" data-s="1"><li>Inaccurate pipetting (blood not exactly to 0.5, air bubbles)</li><li>Not discarding the first drops; poor mixing</li><li>Overfilled chamber (fluid in moat) or under-filled</li><li>Coverslip not seated — no Newton's rings → depth ≠ 0.1 mm</li><li>Counting before cells settle; clumped cells; dirty chamber</li><li>Uneven distribution — squares differ widely → re-charge</li></ul>
+    <p class="s" data-s="2"><b>Nucleated RBCs</b> resist Turk's lysis and get counted as WBCs. Correct:<br><span class="eq" style="display:block">corrected WBC = WBC × 100 ÷ (100 + nRBC per 100 WBC)</span></p>`,
+    steps: 3, kind: 'summary'
+  },
+  {
+    sub: 'Free exploration', title: 'Explore the chamber yourself',
+    body: `<p>Scroll (or pinch) to zoom, drag to pan. The scale bar shows real size.</p>
+    <ul><li>Switch between the <b class="r">RBC</b> and <b class="w">WBC</b> samples.</li><li>Toggle the <b>counting areas</b>.</li><li>Zoom right into the centre to see the triple lines and individual red cells.</li></ul>
+    <div class="eq">WBC: 4 corners · 1:20 · <b>N × 50</b> = ${fmt(N_WBC * 50)}/µL<br>RBC: 5 medium · 1:200 · <b>N × 10,000</b> = ${(N_RBC / 100).toFixed(2)} M/µL</div>`,
+    steps: 1, kind: 'grid', explorer: true,
+    step(k, inst) {
+      G = freshG(); G.sample = EX.sample === 'none' ? null : EX.sample;
+      if (EX.hi) G.rects = WBC_SQ.map(([x, y]) => ({ x, y, w: 1, h: 1, fill: 'rgba(154,123,240,.2)', stroke: '#9a7bf0', lw: 2 }))
+        .concat(RBC_MED.map(([i, j]) => ({ x: 1 + i * .2, y: 1 + j * .2, w: .2, h: .2, fill: 'rgba(245,177,61,.2)', stroke: '#f5b13d', lw: 2 })));
+      this.view = VIEWS.ruled; if (!this._entered || inst === 'reset') { flyTo(VIEWS.ruled, inst === true); this._entered = true; }
+    }
+  }
+];
+const EX = { sample: 'rbc', hi: false };
+
+/* =========================================================
+   Engine
+   ========================================================= */
+let CUR = null, si = 0, st = 0, stepT0 = 0;
+function showCounter(title, n) { const el = $('#counter'); el.style.display = 'block'; el.innerHTML = `<div class="t">${title}</div><div class="n">${n}</div>`; G.fixedCounter = true; }
+function go(i, step = 0, instant = false) {
+  si = clamp(i, 0, SLIDES.length - 1); CUR = SLIDES[si]; st = clamp(step, 0, CUR.steps - 1);
+  $('#psub').textContent = CUR.sub; $('#ptitle').textContent = CUR.title; $('#pbody').innerHTML = CUR.body;
+  const nw = $('#nwbc'); if (nw) nw.textContent = N_WBC;
+  CUR._entered = false;
+  applyStep(instant);
+  $('#prog i').style.width = ((si + 1) / SLIDES.length * 100) + '%';
+  $('#num').textContent = `${si + 1} / ${SLIDES.length}`;
+  [...$('#dots').children].forEach((d, k) => d.classList.toggle('on', k === si));
+  const g = CUR.kind === 'grid' || CUR.kind === 'title';
+  $('#tools').style.display = CUR.kind === 'grid' ? 'flex' : 'none';
+  $('#hint').style.display = CUR.kind === 'grid' && !CUR.explorer ? 'block' : 'none';
+  $('#extools').style.display = CUR.explorer ? 'flex' : 'none';
+  cv.classList.toggle('grab', CUR.kind === 'grid');
+  if (CUR.kind === 'title') { G = freshG(); G.sample = 'rbc'; }
+}
+function applyStep(instant) {
+  stepT0 = instant ? now() - 100 : now();
+  $('#counter').style.display = 'none';
+  if (CUR.step) CUR.step(st, instant);
+  document.querySelectorAll('#pbody .s').forEach(el => {
+    const k = +el.dataset.s; el.classList.toggle('on', k <= st); el.classList.toggle('now', k === st && CUR.steps > 1 && el.tagName !== 'TR' && el.tagName !== 'TABLE');
+  });
+  const nowEl = [...document.querySelectorAll('#pbody .s')].filter(el => +el.dataset.s === st).pop();
+  if (nowEl && st > 0) setTimeout(() => nowEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+  else $('#panel').scrollTop = 0;
+  $('#stepinfo').textContent = CUR.steps > 1 ? `step ${st + 1}/${CUR.steps}` : '';
+  const last = si === SLIDES.length - 1 && st === CUR.steps - 1;
+  $('#next').textContent = last ? 'Restart ⟲' : (st < CUR.steps - 1 ? 'Next step ▶' : 'Next slide ▶');
+}
+function next() { if (st < CUR.steps - 1) { st++; applyStep(false); } else if (si < SLIDES.length - 1) go(si + 1, 0); else go(0, 0); }
+function prev() { if (st > 0) { st--; applyStep(false); } else if (si > 0) { go(si - 1, SLIDES[si - 1].steps - 1, true); } }
+
+function frame() {
+  updCam();
+  const tt = now() - stepT0;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.textBaseline = 'alphabetic';
+  switch (CUR.kind) {
+    case 'title': drawTitle(); break;
+    case 'grid': drawGridScene(); break;
+    case 'anatomy': drawAnatomy(st, tt); break;
+    case 'pipette': drawPipettes(st, tt); break;
+    case 'calc': drawCalc(CUR.calc, st, tt); break;
+    case 'lrule': drawLRule(st, tt); break;
+    case 'summary': drawSummary(st, tt); break;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+$('#next').onclick = next; $('#prev').onclick = prev;
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if (e.key === '+' || e.key === '=') zoomBy(1.6);
+  if (e.key === '-') zoomBy(1 / 1.6);
+});
+SLIDES.forEach((s, k) => { const d = document.createElement('i'); d.title = s.title; d.onclick = () => go(k, 0); $('#dots').appendChild(d); });
+function zoomBy(f, sx = W / 2, sy = H / 2) {
+  if (CUR.kind !== 'grid') return;
+  fly = null;
+  const wx = cam.x + (sx - W / 2) / cam.s, wy = cam.y + (sy - H / 2) / cam.s;
+  cam.s = clamp(cam.s * f, 4, 40000);
+  cam.x = wx - (sx - W / 2) / cam.s; cam.y = wy - (sy - H / 2) / cam.s;
+}
+$('#zin').onclick = () => zoomBy(1.8); $('#zout').onclick = () => zoomBy(1 / 1.8);
+$('#zreset').onclick = () => { if (CUR.view) flyTo(CUR.view); };
+cv.addEventListener('wheel', e => { if (CUR.kind !== 'grid') return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(Math.exp(-e.deltaY * .0022), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let drag = null; const ptrs = new Map();
+cv.addEventListener('pointerdown', e => { if (CUR.kind !== 'grid') return; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); fly = null; drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prevP = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; const other = [...ptrs.entries()].find(([id]) => id !== e.pointerId)[1];
+    const d1 = Math.hypot(prevP.x - other.x, prevP.y - other.y), d2 = Math.hypot(a.x - b.x, a.y - b.y);
+    const r = cv.getBoundingClientRect(); if (d1 > 0) zoomBy(d2 / d1, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+  } else { cam.x -= (e.clientX - prevP.x) / cam.s; cam.y -= (e.clientY - prevP.y) / cam.s; }
+});
+const up = e => { ptrs.delete(e.pointerId); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+document.querySelectorAll('#extools [data-sample]').forEach(b => b.onclick = () => { EX.sample = b.dataset.sample; syncEx(); CUR.step(0, false); });
+$('#exhi').onclick = () => { EX.hi = !EX.hi; syncEx(); CUR.step(0, false); };
+function syncEx() { document.querySelectorAll('#extools [data-sample]').forEach(b => b.classList.toggle('on', b.dataset.sample === EX.sample)); $('#exhi').classList.toggle('on', EX.hi); }
+syncEx();
+
+addEventListener('resize', resize);
+resize();
+go(0, 0, true);
+requestAnimationFrame(frame);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
